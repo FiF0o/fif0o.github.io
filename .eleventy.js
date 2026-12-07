@@ -59,7 +59,12 @@ export default async function(eleventyConfig) {
 
     eleventyConfig.addGlobalData('settings', {
         // these get merged with content/_data/settings.js
-        url: process.env.URL || process.env.CF_PAGES_URL || 'http://localhost:8080',
+        // Canonical/hreflang/feed URLs: explicit URL, then Vercel's production domain, then Pages,
+        // then the live site for production builds — localhost only for local dev.
+        url: process.env.URL
+            || (process.env.VERCEL_PROJECT_PRODUCTION_URL && `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`)
+            || process.env.CF_PAGES_URL
+            || (process.env.NODE_ENV === 'production' ? 'https://my-site-beta-gilt.vercel.app' : 'http://localhost:8080'),
         isProduction: process.env.NODE_ENV === 'production',
         isStaging: (process.env.URL && process.env.URL.includes('github.io')) || (process.env.CF_PAGES_URL && process.env.CF_PAGES_URL.includes('pages.dev')) || false
     });
